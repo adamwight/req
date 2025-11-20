@@ -334,8 +334,6 @@ defmodule Req.Steps do
     * `:compressed` - if set to `true`, sets the `accept-encoding` header with compression
       algorithms that Req supports. Defaults to `true`.
 
-      When streaming response body (`into: fun | collectable`), `compressed` defaults to `false`.
-
   ## Examples
 
   Req automatically decompresses response body (`decompress_body/1` step) so let's disable that by
@@ -373,7 +371,7 @@ defmodule Req.Steps do
   [ezstd]: https://hex.pm/packages/ezstd
   """
   @doc step: :request
-  def compressed(%Req.Request{into: nil} = request) do
+  def compressed(request) do
     case Req.Request.get_option(request, :compressed, true) do
       true ->
         Req.Request.put_new_header(request, "accept-encoding", supported_accept_encoding())
@@ -381,10 +379,6 @@ defmodule Req.Steps do
       false ->
         request
     end
-  end
-
-  def compressed(request) do
-    request
   end
 
   defmacrop brotli_loaded? do
@@ -1519,8 +1513,8 @@ defmodule Req.Steps do
   @doc """
   Decompresses the response body based on the `content-encoding` header.
 
-  This step is disabled on response body streaming. If response body is not a binary, in other
-  words it has been transformed by another step, it is left as is.
+  If response body is not a binary, in other words it has been transformed by
+  another step, it is left as is.
 
   Supported formats:
 
@@ -1568,8 +1562,7 @@ defmodule Req.Steps do
   def decompress_body(request_response)
 
   def decompress_body({request, %{body: body} = response})
-      when request.into != nil or
-             body == "" or
+      when body == "" or
              not is_binary(body) do
     {request, response}
   end
@@ -1729,8 +1722,8 @@ defmodule Req.Steps do
   `application/vnd.api+json`. To do this, Req falls back to `MIME.extensions/1`; check the
   documentation for that function for more information.
 
-  This step is disabled on response body streaming. If response body is not a binary, in other
-  words it has been transformed by another step, it is left as is.
+  If response body is not a binary, in other words it has been transformed by
+  another step, it is left as is.
 
   ## Request Options
 
